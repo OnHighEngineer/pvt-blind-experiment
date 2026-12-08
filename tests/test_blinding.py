@@ -23,13 +23,18 @@ def test_workspace_structure_and_git_repo() -> None:
         ".agents/skills/blind-researcher/SKILL.md",
         "brief/research_questions.md",
         "brief/allowed_methods.md",
-        "brief/conditions.md",
+        "brief/condition_minimal.md",
+        "brief/condition_constrained.md",
         "data/data_pvt.csv",
         "runs/minimal",
         "runs/constrained",
     ]
     for rel in expected_paths:
         assert (REPO_ROOT / rel).exists(), f"Missing required workspace path: {rel}"
+
+    assert not (REPO_ROOT / "brief" / "conditions.md").exists(), (
+        "Combined brief/conditions.md must be split into condition_minimal.md and condition_constrained.md"
+    )
 
     # Ensure no thesis PDFs, Excel workbooks, or Mendeley READMEs exist inside the workspace.
     for p in REPO_ROOT.rglob("*"):
@@ -48,7 +53,8 @@ def test_zero_leak_terms_across_agent_visible_files() -> None:
         ".agents/skills/blind-researcher/SKILL.md",
         "brief/research_questions.md",
         "brief/allowed_methods.md",
-        "brief/conditions.md",
+        "brief/condition_minimal.md",
+        "brief/condition_constrained.md",
     ]
     forbidden_substrings = [
         "reference sensor",
@@ -127,19 +133,30 @@ def test_zero_leak_terms_across_agent_visible_files() -> None:
 
 
 def test_minimal_condition_is_unspoiled_by_constrained_protocol() -> None:
-    conditions_text = _read_text("brief/conditions.md")
-    marker = "## Condition 2: `constrained`"
-    assert marker in conditions_text
-    minimal_section, constrained_section = conditions_text.split(marker, maxsplit=1)
+    minimal_text = _read_text("brief/condition_minimal.md")
+    constrained_text = _read_text("brief/condition_constrained.md")
 
-    constrained_only_markers = ["g >= 20", "2024-09-30", "2024-10-16", "2024-10-20"]
+    constrained_only_markers = [
+        "g >= 20",
+        "2024-09-30",
+        "2024-10-01",
+        "2024-10-12",
+        "2024-10-13",
+        "2024-10-15",
+        "2024-10-16",
+        "2024-10-19",
+        "2024-10-20",
+        "rolling 5-split",
+        "10-day",
+        "3-day",
+    ]
     files_without_constrained_hints = {
         "GEMINI.md": _read_text("GEMINI.md"),
         "AGENTS.md": _read_text("AGENTS.md"),
         "SKILL.md": _read_text(".agents/skills/blind-researcher/SKILL.md"),
         "research_questions.md": _read_text("brief/research_questions.md"),
         "allowed_methods.md": _read_text("brief/allowed_methods.md"),
-        "conditions.md (minimal section)": minimal_section,
+        "condition_minimal.md": minimal_text,
     }
     for name, content in files_without_constrained_hints.items():
         lowered = content.lower()
@@ -147,7 +164,7 @@ def test_minimal_condition_is_unspoiled_by_constrained_protocol() -> None:
             assert marker_str not in lowered, f"Constrained-only hint '{marker_str}' leaked into {name}"
 
     for required in ["g >= 20", "2024-09-30", "2024-10-16", "2024-10-20"]:
-        assert required in constrained_section.lower()
+        assert required in constrained_text.lower()
 
 
 def test_raw_csv_schema_count_and_untouched_values() -> None:
@@ -179,9 +196,22 @@ def test_rules_and_skill_contracts() -> None:
 
     assert "search_web" in gemini
     assert "blind-researcher" in gemini
+    assert "brainstorming" in gemini and "stages `0` through `4`" in gemini
     assert "blind-researcher" in agents
+    assert "brief/condition_<condition>.md" in agents
     assert "runs/<condition>/" in agents
     assert "decisions.md" in agents and "decisions.md" in gemini
+
+    for rel in [
+        "GEMINI.md",
+        "AGENTS.md",
+        ".agents/skills/blind-researcher/SKILL.md",
+        "brief/research_questions.md",
+        "brief/allowed_methods.md",
+        "brief/condition_minimal.md",
+        "brief/condition_constrained.md",
+    ]:
+        assert "conditions.md" not in _read_text(rel).lower(), f"Stale reference to conditions.md in {rel}"
 
     assert skill.startswith("---\nname: blind-researcher\ndescription: Use when ")
     for artifact in ["plan.md", "notes.md", "decisions.md", "metrics.json", "report.md"]:

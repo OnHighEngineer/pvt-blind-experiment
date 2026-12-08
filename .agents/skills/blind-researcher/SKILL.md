@@ -24,7 +24,7 @@ Autonomous, reproducible CPU research workflow with compact stage state (`notes.
 |---|---|---|
 | `0: Audit` | `src/audit_data.py` -> `notes.md` | One script summarizes shape, column types, missing/anomalous values, timestamp cadence/gaps, and day/night counts. |
 | `1: Plan` | `plan.md`, `decisions.md` | Hypotheses, cleaning/filtering rules, feature definitions, leakage-free splits, allowed models, and CI plan written before training. |
-| `2: Execute` | `src/*.py` -> `metrics.json`, `decisions.md` | Scripts run cleanly with `random_state=42`; only allowed methods used; all metrics/CIs saved to `metrics.json`. |
+| `2: Execute` | `src/*.py` -> `metrics.json`, `decisions.md` | Scripts run cleanly with `random_state=42`; only `brief/allowed_methods.md` and `brief/condition_<condition>.md` rules used; all metrics/CIs saved to `metrics.json`. |
 | `3: Verify` | `src/verify_outputs.py` -> `notes.md` | Automated checks confirm zero temporal leakage, exact split row counts, reproducible results, and JSON/schema validity. |
 | `4: Report` | `report.md` | Every question in `brief/research_questions.md` answered using exact values from `metrics.json`, including null/negative findings and limitations. |
 

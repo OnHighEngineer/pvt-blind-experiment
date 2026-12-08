@@ -1,13 +1,7 @@
-# Experimental Conditions
+# Condition: `constrained`
 
-Specify `<condition>` as either `minimal` or `constrained` based on your launch prompt, and write all artifacts under `runs/<condition>/`.
+Write all scripts under `runs/constrained/src/` and all outputs under `runs/constrained/`. Do not read `brief/condition_minimal.md` or `runs/minimal/`.
 
-## Condition 1: `minimal`
-- **Inputs**: `data/data_pvt.csv`, `brief/research_questions.md`, and `brief/allowed_methods.md`.
-- **Protocol freedom**: Design and justify your own data-quality checks, cleaning, observation filtering (if any), feature engineering, chronological train/validation/test split boundaries, hyperparameter checks, and bootstrap block length.
-- **Non-negotiable invariant**: Enforce strict chronological ordering (training records must precede validation and test records; fit all preprocessing transforms on training splits only).
-
-## Condition 2: `constrained`
 - **Inputs**: `data/data_pvt.csv`, `brief/research_questions.md`, and `brief/allowed_methods.md`.
 - **Mandatory protocol rules**:
   1. **Daytime filter**: Filter training, validation, and test partitions strictly to daytime observations with `G >= 20` W/m^2.
