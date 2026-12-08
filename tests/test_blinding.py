@@ -18,6 +18,7 @@ def test_workspace_structure_and_git_repo() -> None:
     expected_paths = [
         ".git",
         ".gitignore",
+        "README.md",
         "GEMINI.md",
         "AGENTS.md",
         "FLOW.md",
@@ -44,12 +45,17 @@ def test_workspace_structure_and_git_repo() -> None:
             continue
         suffix = p.suffix.lower()
         assert suffix not in {".pdf", ".xlsx", ".xls", ".docx"}, f"Forbidden source/thesis artifact in repo: {p}"
-        if p.is_file() and "readme" in p.name.lower():
+        if (
+            p.is_file()
+            and "readme" in p.name.lower()
+            and p.resolve() != (REPO_ROOT / "README.md").resolve()
+        ):
             raise AssertionError(f"Mendeley/external README must not be inside workspace: {p}")
 
 
 def test_zero_leak_terms_across_agent_visible_files() -> None:
     agent_files = [
+        "README.md",
         "GEMINI.md",
         "AGENTS.md",
         "FLOW.md",
@@ -155,6 +161,7 @@ def test_minimal_condition_is_unspoiled_by_constrained_protocol() -> None:
         "3-day",
     ]
     files_without_constrained_hints = {
+        "README.md": _read_text("README.md"),
         "GEMINI.md": _read_text("GEMINI.md"),
         "AGENTS.md": _read_text("AGENTS.md"),
         "FLOW.md": _read_text("FLOW.md"),
@@ -209,6 +216,7 @@ def test_rules_and_skill_contracts() -> None:
     assert "decisions.md" in agents and "decisions.md" in gemini
 
     for rel in [
+        "README.md",
         "GEMINI.md",
         "AGENTS.md",
         "FLOW.md",

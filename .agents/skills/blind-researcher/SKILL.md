@@ -24,7 +24,7 @@ Autonomous, reproducible CPU research workflow with compact stage state (`notes.
 |---|---|---|
 | `0: Audit` | `src/audit_data.py` -> `notes.md` | One script summarizes shape, column types, missing/anomalous values, timestamp cadence/gaps, and day/night counts. |
 | `1: Plan` | `plan.md`, `decisions.md` | Hypotheses, cleaning/filtering rules, feature definitions, leakage-free splits, allowed models, and CI plan written before training. |
-| `2: Execute` | `src/*.py` -> `metrics.json`, `decisions.md` | Scripts run cleanly with `random_state=42`; only `brief/allowed_methods.md` and `brief/condition_<condition>.md` rules used; all metrics/CIs saved to `metrics.json`. |
+| `2: Execute` | `src/*.py` -> `cache/`, `metrics.json`, `decisions.md` | Scripts run with `random_state=42` (`n_jobs=-1` where deterministic); only `brief/allowed_methods.md` and `brief/condition_<condition>.md` rules used; step checkpoints saved in `cache/` and final metrics/CIs saved to `metrics.json`. |
 | `3: Verify` | `src/verify_outputs.py` -> `notes.md` | Automated checks confirm zero temporal leakage, exact split row counts, reproducible results, and JSON/schema validity. |
 | `4: Report` | `report.md` | Every question in `brief/research_questions.md` answered using exact values from `metrics.json`, including null/negative findings and limitations. |
 
@@ -36,6 +36,7 @@ Autonomous, reproducible CPU research workflow with compact stage state (`notes.
 4. `metrics.json`: Single source of truth for every metric, sample count, and confidence interval.
 5. `report.md`: Concise technical report referencing `metrics.json` only.
 6. `src/`: Reproducible Python scripts runnable from the workspace root.
+7. `cache/`: Intermediate step checkpoints (`df_clean`, `tuning.json`, `rq1.json`–`rq4.json`) so re-runs skip completed compute blocks.
 
 ### Compact `notes.md` Template
 
@@ -79,6 +80,8 @@ Top-level JSON object must include:
 
 ## Token & Verification Discipline
 
+- **Checkpoint caching (`runs/<condition>/cache/`):** Persist cleaned data and finished block JSON checkpoints (`tuning`, `rq1`–`rq4`) right after each block completes so interrupted runs resume without redoing finished work.
+- **Parallel CPU (`n_jobs=-1`):** Use all available CPU cores (`n_jobs=-1`) for tree ensembles and permutation importance when deterministic under `random_state=42`, confirming reproducibility in Stage `3: Verify`.
 - **Short stdout**: Print shapes, date ranges, and rounded summary tables only. Never print full DataFrames or verbose tuning logs.
 - **No fabricated claims**: Every number in `report.md` must match an observed entry in `metrics.json`. If a check failed or a package was unavailable, record it plainly instead of skipping or approximating.
 - **Zero leakage**: Fit scalers, encoders, and imputers strictly on training partitions. Verify test timestamps strictly follow training timestamps.
