@@ -20,6 +20,8 @@ def test_workspace_structure_and_git_repo() -> None:
         ".gitignore",
         "GEMINI.md",
         "AGENTS.md",
+        "FLOW.md",
+        "DECISIONS.md",
         ".agents/skills/blind-researcher/SKILL.md",
         "brief/research_questions.md",
         "brief/allowed_methods.md",
@@ -50,6 +52,8 @@ def test_zero_leak_terms_across_agent_visible_files() -> None:
     agent_files = [
         "GEMINI.md",
         "AGENTS.md",
+        "FLOW.md",
+        "DECISIONS.md",
         ".agents/skills/blind-researcher/SKILL.md",
         "brief/research_questions.md",
         "brief/allowed_methods.md",
@@ -153,6 +157,8 @@ def test_minimal_condition_is_unspoiled_by_constrained_protocol() -> None:
     files_without_constrained_hints = {
         "GEMINI.md": _read_text("GEMINI.md"),
         "AGENTS.md": _read_text("AGENTS.md"),
+        "FLOW.md": _read_text("FLOW.md"),
+        "DECISIONS.md": _read_text("DECISIONS.md"),
         "SKILL.md": _read_text(".agents/skills/blind-researcher/SKILL.md"),
         "research_questions.md": _read_text("brief/research_questions.md"),
         "allowed_methods.md": _read_text("brief/allowed_methods.md"),
@@ -205,6 +211,8 @@ def test_rules_and_skill_contracts() -> None:
     for rel in [
         "GEMINI.md",
         "AGENTS.md",
+        "FLOW.md",
+        "DECISIONS.md",
         ".agents/skills/blind-researcher/SKILL.md",
         "brief/research_questions.md",
         "brief/allowed_methods.md",

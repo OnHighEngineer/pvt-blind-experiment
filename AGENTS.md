@@ -18,6 +18,7 @@ At the start of a research run, read once in order:
 
 ## Autonomous Execution & Compact Flow
 - Execute Stages `0` through `4` end-to-end without pausing for interactive brainstorming, design-approval prompts, or clarifying questions.
+- See `FLOW.md` and `DECISIONS.md` for the workspace flow and setup decisions; log run-specific progress and choices only inside `runs/<condition>/notes.md` and `runs/<condition>/decisions.md`.
 - Write all scripts under `runs/<condition>/src/` and all outputs under `runs/<condition>/`.
 - Work in gated stages (`0: Audit` -> `1: Plan` -> `2: Execute` -> `3: Verify` -> `4: Report`) tracked in `runs/<condition>/notes.md`.
 - Check `notes.md` before acting: never re-run a stage marked `DONE` unless an observed code failure requires fixing.
